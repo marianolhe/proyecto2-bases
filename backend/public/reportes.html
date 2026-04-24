@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reportes — Tienda</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><h2>🏪 Tienda</h2><span>Gestión de Inventario</span></div>
+    <nav>
+      <a href="/dashboard.html" class="nav-item"><span class="icon">📊</span> Dashboard</a>
+      <a href="/productos.html" class="nav-item"><span class="icon">📦</span> Productos</a>
+      <a href="/clientes.html"  class="nav-item"><span class="icon">👥</span> Clientes</a>
+      <a href="/ventas.html"    class="nav-item"><span class="icon">🛒</span> Ventas</a>
+      <a href="/reportes.html"  class="nav-item active"><span class="icon">📈</span> Reportes</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div id="sidebar-user"></div>
+      <button onclick="logout()" class="btn btn-outline btn-sm" style="margin-top:8px;width:100%">Cerrar Sesión</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <h1>Reportes</h1>
+      <div style="display:flex; gap:8px">
+        <button class="btn btn-success btn-sm" onclick="exportarCSV()">⬇️ Exportar CSV</button>
+        <button class="btn btn-danger  btn-sm" onclick="exportarPDF()">⬇️ Exportar PDF</button>
+      </div>
+    </div>
+    <div class="content">
+
+      <!-- Tabs -->
+      <div id="reporte-tabs">
+        <div class="tabs">
+          <button class="tab-btn" data-tab="tab-ventas">📋 Ventas (VIEW)</button>
+          <button class="tab-btn" data-tab="tab-top-clientes">🏆 Top Clientes (CTE)</button>
+          <button class="tab-btn" data-tab="tab-empleados">👔 Por Empleado (GROUP BY)</button>
+          <button class="tab-btn" data-tab="tab-top-prods">📦 Top Productos</button>
+          <button class="tab-btn" data-tab="tab-bajo-promedio">⚠️ Bajo Promedio (Subquery)</button>
+          <button class="tab-btn" data-tab="tab-mensual">📅 Mensual</button>
+        </div>
+
+        <!-- TAB 1: Ventas — usa VIEW vw_reporte_ventas -->
+        <div class="tab-pane" id="tab-ventas">
+          <div class="card">
+            <div class="card-header">
+              <h3>Reporte de Ventas</h3>
+            </div>
+            <div class="card-body" style="padding-bottom:0">
+              <div class="filter-bar" style="margin-bottom:12px">
+                <input type="date" id="f-desde">
+                <input type="date" id="f-hasta">
+                <select id="f-estado">
+                  <option value="">Todos</option>
+                  <option value="completada">Completada</option>
+                  <option value="anulada">Anulada</option>
+                </select>
+                <button class="btn btn-primary btn-sm" onclick="cargarVentas()">Filtrar</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Factura</th><th>Fecha</th><th>Cliente</th><th>Empleado</th>
+                    <th>Cargo</th><th>Items</th><th>Unidades</th><th>Total</th><th>Estado</th>
+                  </tr>
+                </thead>
+                <tbody id="body-ventas-rep">
+                  <tr><td colspan="9" class="loading">Cargando...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: Top Clientes — CTE (WITH) -->
+        <div class="tab-pane" id="tab-top-clientes">
+          <div class="card">
+            <div class="card-header"><h3>Top 10 Clientes por Monto Total</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Ranking</th><th>Cliente</th><th>Email</th><th>Total Ventas</th><th>Monto Total</th><th>Última Compra</th></tr>
+                </thead>
+                <tbody id="body-top-clientes">
+                  <tr><td colspan="6" class="loading">Cargando...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: Ventas por Empleado — GROUP BY + HAVING -->
+        <div class="tab-pane" id="tab-empleados">
+          <div class="card">
+            <div class="card-header">
+              <h3>Ventas por Empleado</h3>
+              <div style="display:flex; align-items:center; gap:8px">
+                <label style="font-size:12px">Mín. ventas:</label>
+                <input type="number" id="min-ventas" value="1" min="1" style="width:60px; padding:4px 8px; font-size:12px">
+                <button class="btn btn-primary btn-sm" onclick="cargarEmpleados()">Aplicar</button>
+              </div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Empleado</th><th>Cargo</th><th>N° Ventas</th><th>Monto Total</th><th>Promedio</th><th>Venta Máx.</th><th>Venta Mín.</th></tr>
+                </thead>
+                <tbody id="body-empleados">
+                  <tr><td colspan="7" class="loading">Cargando...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: Top Productos — VIEW vw_top_productos -->
+        <div class="tab-pane" id="tab-top-prods">
+          <div class="card">
+            <div class="card-header"><h3>Productos Más Vendidos</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>#</th><th>Producto</th><th>Categoría</th><th>Unidades Vendidas</th><th>Ingresos</th><th>Veces Vendido</th></tr>
+                </thead>
+                <tbody id="body-top-prods">
+                  <tr><td colspan="6" class="loading">Cargando...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 5: Bajo Promedio — Subquery en FROM -->
+        <div class="tab-pane" id="tab-bajo-promedio">
+          <div class="card">
+            <div class="card-header"><h3>Productos con Stock Bajo el Promedio General</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Producto</th><th>Categoría</th><th>Stock Actual</th><th>Promedio General</th><th>Precio</th></tr>
+                </thead>
+                <tbody id="body-bajo-promedio">
+                  <tr><td colspan="5" class="loading">Cargando...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 6: Resumen Mensual -->
+        <div class="tab-pane" id="tab-mensual">
+          <div class="card">
+            <div class="card-header"><h3>Resumen Mensual de Ventas</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Mes</th><th>N° Ventas</th><th>Ingresos</th><th>Ticket Promedio</th><th>Venta Máxima</th></tr>
+                </thead>
+                <tbody id="body-mensual">
+                  <tr><td colspan="5" class="loading">Cargando...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /tabs -->
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<script src="/js/api.js"></script>
+<script src="/js/reportes.js"></script>
+</body>
+</html>

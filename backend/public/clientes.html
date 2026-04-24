@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clientes — Tienda</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><h2>🏪 Tienda</h2><span>Gestión de Inventario</span></div>
+    <nav>
+      <a href="/dashboard.html" class="nav-item"><span class="icon">📊</span> Dashboard</a>
+      <a href="/productos.html" class="nav-item"><span class="icon">📦</span> Productos</a>
+      <a href="/clientes.html"  class="nav-item active"><span class="icon">👥</span> Clientes</a>
+      <a href="/ventas.html"    class="nav-item"><span class="icon">🛒</span> Ventas</a>
+      <a href="/reportes.html"  class="nav-item"><span class="icon">📈</span> Reportes</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div id="sidebar-user"></div>
+      <button onclick="logout()" class="btn btn-outline btn-sm" style="margin-top:8px;width:100%">Cerrar Sesión</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <h1>Clientes</h1>
+      <button class="btn btn-primary" onclick="abrirModalNuevo()">+ Nuevo Cliente</button>
+    </div>
+    <div class="content">
+
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <input type="text" id="buscar" class="search-input" placeholder="🔍 Buscar cliente..." oninput="filtrar()">
+          <!-- Subquery EXISTS visible con este botón -->
+          <button class="btn btn-info btn-sm" id="btn-con-ventas" onclick="toggleConVentas()">
+            Ver solo con compras (EXISTS)
+          </button>
+        </div>
+        <span id="total-count" class="text-muted" style="font-size:12px"></span>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Listado de Clientes</h3>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>Nombre</th><th>Teléfono</th><th>Email</th>
+                <th>Dirección</th><th>NIT</th><th>Registro</th><th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="body-clientes">
+              <tr><td colspan="8" class="loading">Cargando...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Modal Cliente -->
+<div class="modal-overlay" id="modal-cliente">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="modal-titulo">Nuevo Cliente</h3>
+      <button class="modal-close" onclick="closeModal('modal-cliente')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="form-error" class="alert alert-danger" style="display:none"></div>
+      <input type="hidden" id="cli-id">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Nombre *</label>
+          <input type="text" id="cli-nombre" placeholder="Nombre">
+        </div>
+        <div class="form-group">
+          <label>Apellido *</label>
+          <input type="text" id="cli-apellido" placeholder="Apellido">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Teléfono</label>
+          <input type="text" id="cli-telefono" placeholder="5555-5555">
+        </div>
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" id="cli-email" placeholder="correo@ejemplo.com">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>NIT</label>
+          <input type="text" id="cli-nit" placeholder="1234567-8">
+        </div>
+        <div class="form-group">
+          <label>Dirección</label>
+          <input type="text" id="cli-direccion" placeholder="Zona, Ciudad">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-cliente')">Cancelar</button>
+      <button class="btn btn-primary" id="btn-guardar" onclick="guardarCliente()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<script src="/js/api.js"></script>
+<script src="/js/clientes.js"></script>
+</body>
+</html>

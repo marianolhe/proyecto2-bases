@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — Tienda</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<div class="layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <h2>🏪 Tienda</h2>
+      <span>Gestión de Inventario</span>
+    </div>
+    <nav>
+      <a href="/dashboard.html"  class="nav-item active"><span class="icon">📊</span> Dashboard</a>
+      <a href="/productos.html"  class="nav-item"><span class="icon">📦</span> Productos</a>
+      <a href="/clientes.html"   class="nav-item"><span class="icon">👥</span> Clientes</a>
+      <a href="/ventas.html"     class="nav-item"><span class="icon">🛒</span> Ventas</a>
+      <a href="/reportes.html"   class="nav-item"><span class="icon">📈</span> Reportes</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div id="sidebar-user"></div>
+      <button onclick="logout()" class="btn btn-outline btn-sm" style="margin-top:8px; width:100%;">
+        Cerrar Sesión
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="topbar">
+      <h1>Dashboard</h1>
+      <span id="topbar-date" class="text-muted"></span>
+    </div>
+
+    <div class="content">
+      <!-- Stats -->
+      <div class="stats-grid" id="stats-grid">
+        <div class="stat-card"><div class="stat-value" id="stat-ventas">—</div><div class="stat-label">Ventas hoy</div></div>
+        <div class="stat-card success"><div class="stat-value" id="stat-ingresos">—</div><div class="stat-label">Ingresos totales</div></div>
+        <div class="stat-card warning"><div class="stat-value" id="stat-stock">—</div><div class="stat-label">Productos bajo stock mínimo</div></div>
+        <div class="stat-card info"><div class="stat-value" id="stat-clientes">—</div><div class="stat-label">Clientes registrados</div></div>
+      </div>
+
+      <!-- Stock bajo mínimo -->
+      <div class="card">
+        <div class="card-header">
+          <h3>⚠️ Alertas de Stock Bajo Mínimo</h3>
+          <a href="/productos.html" class="btn btn-outline btn-sm">Ver productos</a>
+        </div>
+        <div class="table-wrap">
+          <table id="tabla-stock">
+            <thead>
+              <tr>
+                <th>Producto</th><th>Categoría</th><th>Proveedor</th>
+                <th>Stock actual</th><th>Mínimo</th><th>Faltante</th><th>Precio</th>
+              </tr>
+            </thead>
+            <tbody id="body-stock"><tr><td colspan="7" class="loading">Cargando...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<script src="/js/api.js"></script>
+<script src="/js/dashboard.js"></script>
+</body>
+</html>

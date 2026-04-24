@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ventas — Tienda</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><h2>🏪 Tienda</h2><span>Gestión de Inventario</span></div>
+    <nav>
+      <a href="/dashboard.html" class="nav-item"><span class="icon">📊</span> Dashboard</a>
+      <a href="/productos.html" class="nav-item"><span class="icon">📦</span> Productos</a>
+      <a href="/clientes.html"  class="nav-item"><span class="icon">👥</span> Clientes</a>
+      <a href="/ventas.html"    class="nav-item active"><span class="icon">🛒</span> Ventas</a>
+      <a href="/reportes.html"  class="nav-item"><span class="icon">📈</span> Reportes</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div id="sidebar-user"></div>
+      <button onclick="logout()" class="btn btn-outline btn-sm" style="margin-top:8px;width:100%">Cerrar Sesión</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <h1>Ventas</h1>
+      <button class="btn btn-primary" onclick="openModal('modal-nueva-venta')">+ Nueva Venta</button>
+    </div>
+    <div class="content">
+
+      <!-- Filtros -->
+      <div class="filter-bar">
+        <input type="text"   id="buscar"    placeholder="🔍 N° factura o cliente..." oninput="filtrar()">
+        <select id="fil-estado" onchange="filtrar()">
+          <option value="">Todos los estados</option>
+          <option value="completada">Completada</option>
+          <option value="anulada">Anulada</option>
+        </select>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Historial de Ventas</h3>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Factura</th><th>Fecha</th><th>Cliente</th><th>Empleado</th>
+                <th>Total</th><th>Estado</th><th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="body-ventas">
+              <tr><td colspan="7" class="loading">Cargando...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Nueva Venta (TRANSACCIÓN) -->
+<div class="modal-overlay" id="modal-nueva-venta">
+  <div class="modal lg">
+    <div class="modal-header">
+      <h3>Registrar Nueva Venta</h3>
+      <button class="modal-close" onclick="closeModal('modal-nueva-venta')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="venta-error" class="alert alert-danger" style="display:none"></div>
+      <div id="venta-success" class="alert alert-success" style="display:none"></div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Cliente *</label>
+          <select id="venta-cliente"></select>
+        </div>
+        <div class="form-group">
+          <label>Empleado *</label>
+          <select id="venta-empleado"></select>
+        </div>
+      </div>
+
+      <h4 style="margin:12px 0 8px; font-size:13px">Productos</h4>
+      <table class="items-table">
+        <thead>
+          <tr><th style="width:50%">Producto</th><th>Cantidad</th><th>Precio unit.</th><th>Subtotal</th><th></th></tr>
+        </thead>
+        <tbody id="items-body"></tbody>
+      </table>
+
+      <button class="btn btn-outline btn-sm" onclick="agregarItem()" style="margin-top:8px">
+        + Agregar producto
+      </button>
+
+      <div class="total-bar">
+        <span class="text-muted">Total:</span>
+        <span id="total-display">Q 0.00</span>
+      </div>
+
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-nueva-venta')">Cancelar</button>
+      <button class="btn btn-success" id="btn-registrar" onclick="registrarVenta()">✓ Registrar Venta</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Detalle Venta (JOIN detalle + producto) -->
+<div class="modal-overlay" id="modal-detalle">
+  <div class="modal lg">
+    <div class="modal-header">
+      <h3 id="detalle-titulo">Detalle de Venta</h3>
+      <button class="modal-close" onclick="closeModal('modal-detalle')">✕</button>
+    </div>
+    <div class="modal-body" id="detalle-body">
+      <div class="loading">Cargando...</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modal-detalle')">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<script src="/js/api.js"></script>
+<script src="/js/ventas.js"></script>
+</body>
+</html>
