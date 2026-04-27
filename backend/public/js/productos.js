@@ -71,7 +71,7 @@ function renderTabla(lista) {
       </td>
       <td>
         <button class="btn btn-outline btn-sm btn-icon" onclick="editarProducto(${p.id_producto})" title="Editar">✏️</button>
-        <button class="btn btn-danger btn-sm btn-icon"  onclick="eliminarProducto(${p.id_producto}, '${p.nombre.replace(/'/g,"\\'")}'" title="Desactivar">🗑️</button>
+        <button class="btn btn-danger btn-sm btn-icon"  onclick="eliminarProducto(${p.id_producto})" title="Desactivar">🗑️</button>
       </td>
     </tr>`).join('');
 }
@@ -163,7 +163,9 @@ async function guardarProducto() {
   }
 }
 
-async function eliminarProducto(id, nombre) {
+async function eliminarProducto(id) {
+  const p = productos.find(x => x.id_producto === id);
+  const nombre = p ? p.nombre : id;
   if (!confirm(`¿Desactivar el producto "${nombre}"?`)) return;
   try {
     await api.delete(`/productos/${id}`);

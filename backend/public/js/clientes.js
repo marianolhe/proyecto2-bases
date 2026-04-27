@@ -35,7 +35,7 @@ function renderTabla(lista) {
       <td class="text-muted">${new Date(c.created_at).toLocaleDateString('es-GT')}</td>
       <td>
         <button class="btn btn-outline btn-sm btn-icon" onclick="editarCliente(${c.id_cliente})" title="Editar">✏️</button>
-        <button class="btn btn-danger btn-sm btn-icon"  onclick="eliminarCliente(${c.id_cliente}, '${(c.nombre+' '+c.apellido).replace(/'/g,"\\'")}'" title="Eliminar">🗑️</button>
+        <button class="btn btn-danger btn-sm btn-icon"  onclick="eliminarCliente(${c.id_cliente})" title="Eliminar">🗑️</button>
       </td>
     </tr>`).join('');
 }
@@ -126,7 +126,9 @@ async function guardarCliente() {
   }
 }
 
-async function eliminarCliente(id, nombre) {
+async function eliminarCliente(id) {
+  const c = clientes.find(x => x.id_cliente === id);
+  const nombre = c ? `${c.nombre} ${c.apellido}` : id;
   if (!confirm(`¿Eliminar al cliente "${nombre}"?\nSolo es posible si no tiene ventas asociadas.`)) return;
   try {
     await api.delete(`/clientes/${id}`);

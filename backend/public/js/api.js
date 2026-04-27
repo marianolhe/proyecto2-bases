@@ -1,27 +1,22 @@
-/* ============================================================
-   api.js — Comunicación con el backend
-   Usa express-session: el servidor guarda la sesión y el
-   navegador envía la cookie automáticamente en cada petición.
-   ============================================================ */
+/* api.js */
 
-// ── Fetch base ────────────────────────────────────────────────
 async function apiFetch(path, options = {}) {
   const res = await fetch(`/api${path}`, {
     ...options,
-    credentials: 'include',   // envía la cookie de sesión automáticamente
+    credentials: 'include',
     headers: {
       'Content-Type': 'application/json',
       ...options.headers
     }
   });
 
-  // Sin sesión → redirigir al login
-  if (res.status === 401) {
+  // redirigir al login si no hay sesión, pero no si ya estamos ahí
+  if (res.status === 401 && !window.location.pathname.includes('login')) {
     window.location.href = '/login.html';
     return null;
   }
 
-  // Para CSV/PDF devolver el Response completo
+  // devolver Response completo para CSV/PDF
   const contentType = res.headers.get('content-type') || '';
   if (!contentType.includes('application/json')) {
     if (!res.ok) throw new Error(`Error ${res.status}`);
@@ -33,7 +28,6 @@ async function apiFetch(path, options = {}) {
   return data;
 }
 
-// ── Atajos CRUD ───────────────────────────────────────────────
 const api = {
   get:    (path)       => apiFetch(path),
   post:   (path, body) => apiFetch(path, { method: 'POST',   body: JSON.stringify(body) }),
@@ -41,9 +35,6 @@ const api = {
   delete: (path)       => apiFetch(path, { method: 'DELETE' }),
 };
 
-// ── Verificar sesión activa ───────────────────────────────────
-// Pregunta al servidor "¿sigo logueado?" usando la cookie.
-// Si el servidor dice 401, apiFetch redirige al login solo.
 async function requireAuth() {
   try {
     const data = await apiFetch('/auth/me');
@@ -56,16 +47,13 @@ async function requireAuth() {
   }
 }
 
-// ── Datos del usuario actual ──────────────────────────────────
 function getUser() { return window._user || null; }
 
-// ── Logout ────────────────────────────────────────────────────
 async function logout() {
   try { await api.post('/auth/logout'); } catch (_) {}
   window.location.href = '/login.html';
 }
 
-// ── Mostrar nombre en el sidebar ──────────────────────────────
 function renderUserInfo() {
   const user = getUser();
   const el   = document.getElementById('sidebar-user');
@@ -74,11 +62,9 @@ function renderUserInfo() {
   }
 }
 
-// ── Modal helpers ─────────────────────────────────────────────
 function openModal(id)  { document.getElementById(id).classList.add('open'); }
 function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
-// ── Toast notifications ───────────────────────────────────────
 function toast(msg, type = 'info') {
   let container = document.getElementById('toast-container');
   if (!container) {
@@ -93,12 +79,12 @@ function toast(msg, type = 'info') {
   setTimeout(() => el.remove(), 3500);
 }
 
-// ── Formateo ──────────────────────────────────────────────────
 function formatQ(n) {
   return 'Q ' + parseFloat(n || 0).toLocaleString('es-GT', {
     minimumFractionDigits: 2, maximumFractionDigits: 2
   });
 }
+
 function formatDate(d) {
   return new Date(d).toLocaleString('es-GT', {
     year: 'numeric', month: '2-digit', day: '2-digit',
@@ -106,7 +92,6 @@ function formatDate(d) {
   });
 }
 
-// ── Tabs ──────────────────────────────────────────────────────
 function initTabs(containerSel) {
   const container = document.querySelector(containerSel);
   if (!container) return;

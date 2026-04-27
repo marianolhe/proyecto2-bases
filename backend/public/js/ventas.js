@@ -191,7 +191,6 @@ async function verDetalle(id) {
   const body = document.getElementById('detalle-body');
   body.innerHTML = '<div class="loading">Cargando detalle...</div>';
   try {
-    // JOIN 3: detalle_venta + producto + venta + cliente + empleado
     const v = await api.get(`/ventas/${id}`);
     document.getElementById('detalle-titulo').textContent = `Detalle — ${v.numero_factura}`;
     body.innerHTML = `

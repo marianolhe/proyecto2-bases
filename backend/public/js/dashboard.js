@@ -9,9 +9,9 @@ async function loadDashboard() {
     ]);
 
     // Stats
-    const hoy = new Date().toLocaleDateString('es-GT');
+    const hoy = new Date().toISOString().split('T')[0];
     const ventasHoy = ventas.filter(v =>
-      new Date(v.fecha).toLocaleDateString('es-GT') === hoy && v.estado === 'completada'
+      new Date(v.fecha).toISOString().split('T')[0] === hoy && v.estado === 'completada'
     );
     const ingresosTotales = ventas
       .filter(v => v.estado === 'completada')

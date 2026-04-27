@@ -9,8 +9,8 @@ router.get('/ventas', auth, async (req, res) => {
     let query  = 'SELECT * FROM vw_reporte_ventas WHERE 1=1';
     const vals = [];
 
-    if (desde)  { vals.push(desde);  query += ` AND fecha >= $${vals.length}`; }
-    if (hasta)  { vals.push(hasta);  query += ` AND fecha <= $${vals.length}`; }
+    if (desde)  { vals.push(desde);  query += ` AND fecha::date >= $${vals.length}::date`; }
+    if (hasta)  { vals.push(hasta);  query += ` AND fecha::date <= $${vals.length}::date`; }
     if (estado) { vals.push(estado); query += ` AND estado = $${vals.length}`; }
 
     query += ' ORDER BY fecha DESC';
@@ -81,7 +81,7 @@ router.get('/stock-bajo', auth, async (_req, res) => {
 
 router.get('/top-productos', auth, async (_req, res) => {
   try {
-    const r = await pool.query('SELECT * FROM vw_top_productos LIMIT 15');
+    const r = await pool.query('SELECT * FROM vw_top_productos ORDER BY veces_vendido DESC LIMIT 15');
     res.json(r.rows);
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
