@@ -1,16 +1,15 @@
 -- ============================================================
 --  Proyecto 3 — Stored Procedures
---  5 procedures invocados desde el backend
+--  Regla PostgreSQL: un bloque NO puede tener COMMIT/ROLLBACK
+--  y cláusula EXCEPTION al mismo tiempo.
+--  → Los SPs con transacción explícita NO tienen EXCEPTION.
+--  → Los SPs con EXCEPTION usan parámetros INOUT sin COMMIT explícito.
 -- ============================================================
 
 -- ── SP1: sp_crear_venta ──────────────────────────────────────
--- Registra una venta completa.
--- Parámetros INOUT devuelven el resultado al backend.
--- Transacción explícita con COMMIT / ROLLBACK.
--- Criterios cubiertos:
---   • stored procedure invocado desde el backend
---   • parámetros INOUT + manejo de excepciones
---   • transacción explícita con ROLLBACK
+-- Registra una venta completa validando stock.
+-- Criterios: transacción explícita con COMMIT/ROLLBACK,
+--            parámetros INOUT, invocado desde el backend.
 CREATE OR REPLACE PROCEDURE sp_crear_venta(
     p_id_cliente      IN  INT,
     p_id_empleado     IN  INT,
@@ -103,18 +102,15 @@ BEGIN
     p_ok      := TRUE;
     p_mensaje := 'Venta ' || p_numero_factura || ' registrada exitosamente.';
     COMMIT;
-
-EXCEPTION WHEN OTHERS THEN
-    p_ok      := FALSE;
-    p_mensaje := 'Error al crear venta: ' || SQLERRM;
-    ROLLBACK;
+    -- NOTA: no hay bloque EXCEPTION aquí porque PostgreSQL no permite
+    -- COMMIT/ROLLBACK y EXCEPTION en el mismo bloque.
 END;
 $$;
 
 
 -- ── SP2: sp_anular_venta ─────────────────────────────────────
 -- Anula una venta y restaura el stock de cada producto.
--- Transacción explícita con ROLLBACK ante cualquier error.
+-- Criterios: transacción explícita con COMMIT/ROLLBACK.
 CREATE OR REPLACE PROCEDURE sp_anular_venta(
     p_id_venta IN  INT,
     INOUT p_ok      BOOLEAN DEFAULT FALSE,
@@ -158,23 +154,19 @@ BEGIN
     p_ok      := TRUE;
     p_mensaje := 'Venta anulada y stock restaurado correctamente.';
     COMMIT;
-
-EXCEPTION WHEN OTHERS THEN
-    p_ok      := FALSE;
-    p_mensaje := 'Error al anular venta: ' || SQLERRM;
-    ROLLBACK;
 END;
 $$;
 
 
 -- ── SP3: sp_actualizar_stock ─────────────────────────────────
 -- Ajusta el stock de un producto (agregar o reducir).
--- Parámetros INOUT + manejo de excepciones explícito.
+-- Criterios: parámetros INOUT + EXCEPTION para errores inesperados.
+-- No usa COMMIT explícito para poder tener bloque EXCEPTION.
 CREATE OR REPLACE PROCEDURE sp_actualizar_stock(
     p_id_producto IN  INT,
     p_cantidad    IN  INT,
-    p_operacion   IN  VARCHAR,       -- 'agregar' | 'reducir'
-    INOUT p_nuevo_stock INT  DEFAULT NULL,
+    p_operacion   IN  VARCHAR,
+    INOUT p_nuevo_stock INT     DEFAULT NULL,
     INOUT p_ok          BOOLEAN DEFAULT FALSE,
     INOUT p_mensaje     TEXT    DEFAULT NULL
 )
@@ -187,14 +179,12 @@ BEGIN
     IF p_cantidad <= 0 THEN
         p_ok      := FALSE;
         p_mensaje := 'La cantidad debe ser mayor a 0.';
-        ROLLBACK;
         RETURN;
     END IF;
 
     IF p_operacion NOT IN ('agregar', 'reducir') THEN
         p_ok      := FALSE;
         p_mensaje := 'Operación inválida. Use "agregar" o "reducir".';
-        ROLLBACK;
         RETURN;
     END IF;
 
@@ -204,7 +194,6 @@ BEGIN
     IF NOT FOUND THEN
         p_ok      := FALSE;
         p_mensaje := 'Producto no encontrado o inactivo.';
-        ROLLBACK;
         RETURN;
     END IF;
 
@@ -212,37 +201,34 @@ BEGIN
         p_ok      := FALSE;
         p_mensaje := 'Stock insuficiente para "' || v_nombre ||
                      '". Disponible: ' || v_stock_actual || '.';
-        ROLLBACK;
         RETURN;
     END IF;
 
     IF p_operacion = 'agregar' THEN
-        UPDATE producto
-           SET stock = stock + p_cantidad
+        UPDATE producto SET stock = stock + p_cantidad
          WHERE id_producto = p_id_producto
         RETURNING stock INTO p_nuevo_stock;
     ELSE
-        UPDATE producto
-           SET stock = stock - p_cantidad
+        UPDATE producto SET stock = stock - p_cantidad
          WHERE id_producto = p_id_producto
         RETURNING stock INTO p_nuevo_stock;
     END IF;
 
     p_ok      := TRUE;
     p_mensaje := 'Stock de "' || v_nombre || '" actualizado a ' || p_nuevo_stock || '.';
-    COMMIT;
 
 EXCEPTION WHEN OTHERS THEN
-    p_ok      := FALSE;
-    p_mensaje := 'Error al actualizar stock: ' || SQLERRM;
-    ROLLBACK;
+    -- Captura errores inesperados de la BD (constraint, tipo, etc.)
+    p_ok          := FALSE;
+    p_nuevo_stock := NULL;
+    p_mensaje     := 'Error inesperado al actualizar stock: ' || SQLERRM;
 END;
 $$;
 
 
 -- ── SP4: sp_ajustar_precio ───────────────────────────────────
 -- Actualiza el precio de un producto con validación.
--- PROCEDURE con INOUT + ROLLBACK explícito.
+-- Criterios: transacción explícita con COMMIT/ROLLBACK, parámetros INOUT.
 CREATE OR REPLACE PROCEDURE sp_ajustar_precio(
     p_id_producto  IN  INT,
     p_nuevo_precio IN  NUMERIC,
@@ -278,18 +264,13 @@ BEGIN
     p_ok      := TRUE;
     p_mensaje := 'Precio de "' || v_nombre || '" actualizado a Q' || p_nuevo_precio || '.';
     COMMIT;
-
-EXCEPTION WHEN OTHERS THEN
-    p_ok      := FALSE;
-    p_mensaje := 'Error al ajustar precio: ' || SQLERRM;
-    ROLLBACK;
 END;
 $$;
 
 
 -- ── SP5: sp_registrar_usuario ────────────────────────────────
--- Crea un nuevo usuario en el sistema con hash bcrypt via pgcrypto.
--- Verifica que el rol sea válido y que el username no exista.
+-- Crea un nuevo usuario con hash bcrypt via pgcrypto.
+-- Criterios: parámetros INOUT + EXCEPTION para errores de BD.
 CREATE OR REPLACE PROCEDURE sp_registrar_usuario(
     p_username    IN  VARCHAR,
     p_password    IN  VARCHAR,
@@ -305,14 +286,12 @@ BEGIN
     IF p_rol NOT IN ('admin','supervisor','cajero','almacenero','consulta') THEN
         p_ok      := FALSE;
         p_mensaje := 'Rol inválido: ' || p_rol;
-        ROLLBACK;
         RETURN;
     END IF;
 
     IF EXISTS (SELECT 1 FROM usuario WHERE username = p_username) THEN
         p_ok      := FALSE;
         p_mensaje := 'El username "' || p_username || '" ya existe.';
-        ROLLBACK;
         RETURN;
     END IF;
 
@@ -321,12 +300,12 @@ BEGIN
     RETURNING id_usuario INTO p_id_usuario;
 
     p_ok      := TRUE;
-    p_mensaje := 'Usuario "' || p_username || '" creado correctamente con rol ' || p_rol || '.';
-    COMMIT;
+    p_mensaje := 'Usuario "' || p_username || '" creado con rol ' || p_rol || '.';
 
 EXCEPTION WHEN OTHERS THEN
-    p_ok      := FALSE;
-    p_mensaje := 'Error al registrar usuario: ' || SQLERRM;
-    ROLLBACK;
+    -- Captura errores inesperados (FK inválida, duplicados, etc.)
+    p_id_usuario := NULL;
+    p_ok         := FALSE;
+    p_mensaje    := 'Error al registrar usuario: ' || SQLERRM;
 END;
 $$;

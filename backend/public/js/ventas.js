@@ -7,12 +7,17 @@ async function init() {
   if (!(await requireAuth())) return;
   renderUserInfo();
   applyRolUI();
-  // ocultar "Nueva Venta" para roles sin permiso
-  if (!hasRol('admin', 'supervisor', 'cajero')) {
+
+  const puedeCrear = hasRol('admin', 'supervisor', 'cajero');
+
+  if (!puedeCrear) {
     const btn = document.querySelector('.topbar .btn-primary');
     if (btn) btn.style.display = 'none';
+    // solo cargar la lista, sin los selectores (evita error 403 en /empleados)
+    await cargarVentas();
+  } else {
+    await Promise.all([cargarVentas(), cargarSelectores()]);
   }
-  await Promise.all([cargarVentas(), cargarSelectores()]);
 }
 
 async function cargarVentas() {
