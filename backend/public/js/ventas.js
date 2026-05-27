@@ -6,6 +6,12 @@ let itemCount = 0;
 async function init() {
   if (!(await requireAuth())) return;
   renderUserInfo();
+  applyRolUI();
+  // ocultar "Nueva Venta" para roles sin permiso
+  if (!hasRol('admin', 'supervisor', 'cajero')) {
+    const btn = document.querySelector('.topbar .btn-primary');
+    if (btn) btn.style.display = 'none';
+  }
   await Promise.all([cargarVentas(), cargarSelectores()]);
 }
 

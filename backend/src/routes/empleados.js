@@ -1,9 +1,10 @@
-const router = require('express').Router();
-const pool   = require('../db');
-const auth   = require('../middleware/auth');
+const router   = require('express').Router();
+const pool     = require('../db');
+const auth     = require('../middleware/auth');
+const checkRol = require('../middleware/checkRol');
 
 // GET /api/empleados
-router.get('/', auth, async (_req, res) => {
+router.get('/', auth, checkRol('admin', 'supervisor', 'cajero'), async (_req, res) => {
   try {
     const r = await pool.query(
       'SELECT * FROM empleado WHERE activo=TRUE ORDER BY apellido, nombre'
@@ -13,7 +14,7 @@ router.get('/', auth, async (_req, res) => {
 });
 
 // GET /api/empleados/:id
-router.get('/:id', auth, async (req, res) => {
+router.get('/:id', auth, checkRol('admin', 'supervisor'), async (req, res) => {
   try {
     const r = await pool.query('SELECT * FROM empleado WHERE id_empleado=$1', [req.params.id]);
     if (!r.rows.length) return res.status(404).json({ error: 'Empleado no encontrado.' });
@@ -22,7 +23,7 @@ router.get('/:id', auth, async (req, res) => {
 });
 
 // POST /api/empleados
-router.post('/', auth, async (req, res) => {
+router.post('/', auth, checkRol('admin', 'supervisor'), async (req, res) => {
   const { nombre, apellido, cargo, telefono, email, fecha_contrato } = req.body;
   if (!nombre || !apellido || !cargo)
     return res.status(400).json({ error: 'Nombre, apellido y cargo son requeridos.' });
@@ -38,7 +39,7 @@ router.post('/', auth, async (req, res) => {
 });
 
 // PUT /api/empleados/:id
-router.put('/:id', auth, async (req, res) => {
+router.put('/:id', auth, checkRol('admin', 'supervisor'), async (req, res) => {
   const { nombre, apellido, cargo, telefono, email, fecha_contrato, activo } = req.body;
   if (!nombre || !apellido || !cargo)
     return res.status(400).json({ error: 'Nombre, apellido y cargo son requeridos.' });

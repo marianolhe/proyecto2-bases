@@ -61,7 +61,7 @@ CREATE TABLE usuario (
     username      VARCHAR(50)   NOT NULL UNIQUE,
     password_hash VARCHAR(255)  NOT NULL,
     rol           VARCHAR(20)   NOT NULL DEFAULT 'cajero'
-                                CHECK (rol IN ('admin','cajero','supervisor')),
+                                CHECK (rol IN ('admin','supervisor','cajero','almacenero','consulta')),
     id_empleado   INT           REFERENCES empleado(id_empleado),
     activo        BOOLEAN       NOT NULL DEFAULT TRUE,
     created_at    TIMESTAMP     NOT NULL DEFAULT NOW()

@@ -1,9 +1,12 @@
-const router = require('express').Router();
-const pool   = require('../db');
-const auth   = require('../middleware/auth');
+const router   = require('express').Router();
+const pool     = require('../db');
+const auth     = require('../middleware/auth');
+const checkRol = require('../middleware/checkRol');
+
+const SOLO_ADMIN_SUP = ['admin', 'supervisor'];
 
 // historial de ventas con filtros opcionales
-router.get('/ventas', auth, async (req, res) => {
+router.get('/ventas', auth, checkRol(...SOLO_ADMIN_SUP), async (req, res) => {
   try {
     const { desde, hasta, estado } = req.query;
     let query  = 'SELECT * FROM vw_reporte_ventas WHERE 1=1';
@@ -21,7 +24,7 @@ router.get('/ventas', auth, async (req, res) => {
 });
 
 // top 10 clientes por monto total
-router.get('/top-clientes', auth, async (_req, res) => {
+router.get('/top-clientes', auth, checkRol(...SOLO_ADMIN_SUP), async (_req, res) => {
   try {
     const r = await pool.query(
       `WITH resumen_clientes AS (
@@ -48,7 +51,7 @@ router.get('/top-clientes', auth, async (_req, res) => {
 });
 
 // ventas por empleado, min_ventas filtra los que tienen poca actividad
-router.get('/ventas-por-empleado', auth, async (req, res) => {
+router.get('/ventas-por-empleado', auth, checkRol(...SOLO_ADMIN_SUP), async (req, res) => {
   try {
     const minVentas = parseInt(req.query.min_ventas) || 1;
     const r = await pool.query(
@@ -72,14 +75,14 @@ router.get('/ventas-por-empleado', auth, async (req, res) => {
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-router.get('/stock-bajo', auth, async (_req, res) => {
+router.get('/stock-bajo', auth, checkRol(...SOLO_ADMIN_SUP), async (_req, res) => {
   try {
     const r = await pool.query('SELECT * FROM vw_stock_bajo');
     res.json(r.rows);
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-router.get('/top-productos', auth, async (_req, res) => {
+router.get('/top-productos', auth, checkRol(...SOLO_ADMIN_SUP), async (_req, res) => {
   try {
     const r = await pool.query('SELECT * FROM vw_top_productos ORDER BY veces_vendido DESC LIMIT 15');
     res.json(r.rows);
@@ -87,7 +90,7 @@ router.get('/top-productos', auth, async (_req, res) => {
 });
 
 // productos con stock menor al promedio general
-router.get('/productos-bajo-promedio', auth, async (_req, res) => {
+router.get('/productos-bajo-promedio', auth, checkRol(...SOLO_ADMIN_SUP), async (_req, res) => {
   try {
     const r = await pool.query(
       `SELECT p.id_producto,
@@ -111,7 +114,7 @@ router.get('/productos-bajo-promedio', auth, async (_req, res) => {
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-router.get('/resumen-mensual', auth, async (_req, res) => {
+router.get('/resumen-mensual', auth, checkRol(...SOLO_ADMIN_SUP), async (_req, res) => {
   try {
     const r = await pool.query(
       `SELECT TO_CHAR(DATE_TRUNC('month', fecha), 'YYYY-MM') AS mes,
@@ -128,7 +131,7 @@ router.get('/resumen-mensual', auth, async (_req, res) => {
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-router.get('/exportar-csv', auth, async (_req, res) => {
+router.get('/exportar-csv', auth, checkRol(...SOLO_ADMIN_SUP), async (_req, res) => {
   try {
     const r = await pool.query(
       'SELECT * FROM vw_reporte_ventas ORDER BY fecha DESC'
@@ -148,7 +151,7 @@ router.get('/exportar-csv', auth, async (_req, res) => {
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-router.get('/exportar-pdf', auth, async (_req, res) => {
+router.get('/exportar-pdf', auth, checkRol(...SOLO_ADMIN_SUP), async (_req, res) => {
   try {
     const r = await pool.query(
       'SELECT * FROM vw_reporte_ventas ORDER BY fecha DESC LIMIT 100'

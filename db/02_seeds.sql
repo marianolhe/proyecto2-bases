@@ -81,33 +81,38 @@ INSERT INTO empleado (nombre, apellido, cargo, telefono, email, fecha_contrato, 
 ('Yasmin',   'Cifuentes',  'Almacenero',     '5534-1024', 'yasmin.cifuentes@tienda.gt',  '2022-05-20', TRUE),
 ('Zulma',    'Barrios',    'Cajero',         '5534-1025', 'zulma.barrios@tienda.gt',     '2024-04-01', TRUE);
 
--- passwords: admin/supervisor → admin123, cajero/almacen → cajero123
+-- Proyecto 3: un usuario de prueba funcional por cada uno de los 5 roles
+-- rol_admin      → admin / admin123
+-- rol_supervisor → supervisor1 / super123
+-- rol_cajero     → cajero01 / cajero123
+-- rol_almacenero → almacen01 / almacen123
+-- rol_consulta   → consulta01 / consulta123
 INSERT INTO usuario (username, password_hash, rol, id_empleado) VALUES
-('admin',       crypt('admin123',  gen_salt('bf')), 'admin',      1),
-('cajero01',    crypt('cajero123', gen_salt('bf')), 'cajero',     2),
-('cajero02',    crypt('cajero123', gen_salt('bf')), 'cajero',     3),
-('supervisor1', crypt('admin123',  gen_salt('bf')), 'supervisor', 4),
-('cajero03',    crypt('cajero123', gen_salt('bf')), 'cajero',     5),
-('almacen01',   crypt('cajero123', gen_salt('bf')), 'cajero',     6),
-('cajero04',    crypt('cajero123', gen_salt('bf')), 'cajero',     7),
-('almacen02',   crypt('cajero123', gen_salt('bf')), 'cajero',     8),
-('cajero05',    crypt('cajero123', gen_salt('bf')), 'cajero',     9),
-('supervisor2', crypt('admin123',  gen_salt('bf')), 'supervisor', 10),
-('cajero06',    crypt('cajero123', gen_salt('bf')), 'cajero',     11),
-('almacen03',   crypt('cajero123', gen_salt('bf')), 'cajero',     12),
-('cajero07',    crypt('cajero123', gen_salt('bf')), 'cajero',     13),
-('cajero08',    crypt('cajero123', gen_salt('bf')), 'cajero',     14),
-('admin2',      crypt('admin123',  gen_salt('bf')), 'admin',      15),
-('cajero09',    crypt('cajero123', gen_salt('bf')), 'cajero',     16),
-('almacen04',   crypt('cajero123', gen_salt('bf')), 'cajero',     17),
-('cajero10',    crypt('cajero123', gen_salt('bf')), 'cajero',     18),
-('cajero11',    crypt('cajero123', gen_salt('bf')), 'cajero',     19),
-('supervisor3', crypt('admin123',  gen_salt('bf')), 'supervisor', 20),
-('almacen05',   crypt('cajero123', gen_salt('bf')), 'cajero',     21),
-('cajero12',    crypt('cajero123', gen_salt('bf')), 'cajero',     22),
-('cajero13',    crypt('cajero123', gen_salt('bf')), 'cajero',     23),
-('almacen06',   crypt('cajero123', gen_salt('bf')), 'cajero',     24),
-('cajero14',    crypt('cajero123', gen_salt('bf')), 'cajero',     25);
+('admin',        crypt('admin123',    gen_salt('bf')), 'admin',       1),
+('supervisor1',  crypt('super123',    gen_salt('bf')), 'supervisor',  4),
+('cajero01',     crypt('cajero123',   gen_salt('bf')), 'cajero',      2),
+('almacen01',    crypt('almacen123',  gen_salt('bf')), 'almacenero',  6),
+('consulta01',   crypt('consulta123', gen_salt('bf')), 'consulta',    10),
+-- usuarios adicionales para completar el equipo
+('cajero02',     crypt('cajero123',   gen_salt('bf')), 'cajero',      3),
+('cajero03',     crypt('cajero123',   gen_salt('bf')), 'cajero',      5),
+('cajero04',     crypt('cajero123',   gen_salt('bf')), 'cajero',      7),
+('almacen02',    crypt('almacen123',  gen_salt('bf')), 'almacenero',  8),
+('cajero05',     crypt('cajero123',   gen_salt('bf')), 'cajero',      9),
+('supervisor2',  crypt('super123',    gen_salt('bf')), 'supervisor',  20),
+('cajero06',     crypt('cajero123',   gen_salt('bf')), 'cajero',      11),
+('almacen03',    crypt('almacen123',  gen_salt('bf')), 'almacenero',  12),
+('cajero07',     crypt('cajero123',   gen_salt('bf')), 'cajero',      13),
+('cajero08',     crypt('cajero123',   gen_salt('bf')), 'cajero',      14),
+('admin2',       crypt('admin123',    gen_salt('bf')), 'admin',       15),
+('cajero09',     crypt('cajero123',   gen_salt('bf')), 'cajero',      16),
+('almacen04',    crypt('almacen123',  gen_salt('bf')), 'almacenero',  17),
+('cajero10',     crypt('cajero123',   gen_salt('bf')), 'cajero',      18),
+('cajero11',     crypt('cajero123',   gen_salt('bf')), 'cajero',      19),
+('cajero12',     crypt('cajero123',   gen_salt('bf')), 'cajero',      22),
+('cajero13',     crypt('cajero123',   gen_salt('bf')), 'cajero',      23),
+('almacen05',    crypt('almacen123',  gen_salt('bf')), 'almacenero',  21),
+('cajero14',     crypt('cajero123',   gen_salt('bf')), 'cajero',      25);
 
 INSERT INTO producto (nombre, descripcion, precio_unitario, stock, stock_minimo, unidad_medida, id_categoria, id_proveedor) VALUES
 ('Agua Pura 500ml',        'Agua purificada individual',              3.50,  120, 20, 'unidad',   1,  4),

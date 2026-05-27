@@ -27,6 +27,7 @@ app.use('/api/clientes',    require('./routes/clientes'));
 app.use('/api/empleados',   require('./routes/empleados'));
 app.use('/api/ventas',      require('./routes/ventas'));
 app.use('/api/reportes',    require('./routes/reportes'));
+app.use('/api/usuarios',    require('./routes/usuarios'));
 
 app.get('/api/health', (_req, res) => res.json({ status: 'ok' }));
 

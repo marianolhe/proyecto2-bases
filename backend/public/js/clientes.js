@@ -6,6 +6,12 @@ let soloConVentas = false;
 (async () => {
   if (!(await requireAuth())) return;
   renderUserInfo();
+  applyRolUI();
+  // ocultar "Nuevo Cliente" para roles de solo consulta/almacenero
+  if (!hasRol('admin', 'supervisor', 'cajero')) {
+    const btn = document.querySelector('.topbar .btn-primary');
+    if (btn) btn.style.display = 'none';
+  }
   await cargarClientes();
 })();
 

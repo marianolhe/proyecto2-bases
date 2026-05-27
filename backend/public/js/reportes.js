@@ -1,10 +1,11 @@
 /* reportes.js */
 // Verificar sesión y luego arrancar
 (async () => {
-  if (!(await requireAuth())) return;
+  if (!(await requireRol('admin', 'supervisor'))) return;
   renderUserInfo();
+  applyRolUI();
   initTabs('#reporte-tabs');
-  cargarVentas(); // cargar primera tab
+  cargarVentas();
 })();
 
 // Cargar cada reporte al hacer click en la tab correspondiente

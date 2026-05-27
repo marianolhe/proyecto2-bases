@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Usuarios — Tienda</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="sidebar-brand"><h2>🏪 Tienda</h2><span>Gestión de Inventario</span></div>
+    <nav>
+      <a href="/dashboard.html" class="nav-item"><span class="icon">📊</span> Dashboard</a>
+      <a href="/productos.html" class="nav-item"><span class="icon">📦</span> Productos</a>
+      <a href="/clientes.html"  class="nav-item"><span class="icon">👥</span> Clientes</a>
+      <a href="/ventas.html"    class="nav-item"><span class="icon">🛒</span> Ventas</a>
+      <a href="/reportes.html"  id="nav-reportes" class="nav-item"><span class="icon">📈</span> Reportes</a>
+      <a href="/usuarios.html"  id="nav-usuarios"  class="nav-item active"><span class="icon">🔐</span> Usuarios</a>
+    </nav>
+    <div class="sidebar-footer">
+      <div id="sidebar-user"></div>
+      <button onclick="logout()" class="btn btn-outline btn-sm" style="margin-top:8px;width:100%">Cerrar Sesión</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <h1>Gestión de Usuarios</h1>
+      <button class="btn btn-primary" onclick="openModal('modal-nuevo-usuario')">+ Nuevo Usuario</button>
+    </div>
+    <div class="content">
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Usuarios del sistema</h3>
+          <span id="total-count" class="badge badge-info"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Rol</th>
+                <th>Empleado</th>
+                <th>Cargo</th>
+                <th>Estado</th>
+                <th>Creado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="body-usuarios">
+              <tr><td colspan="8" class="loading">Cargando...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Leyenda de roles -->
+      <div class="card" style="margin-top:1rem">
+        <div class="card-header"><h3>Esquema de roles del DBMS</h3></div>
+        <div style="padding:1rem">
+          <table>
+            <thead>
+              <tr><th>Rol de BD</th><th>Rol App</th><th>Tablas con acceso completo</th><th>Restricciones</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>rol_admin</code></td>
+                <td><span style="background:#7c3aed;color:#fff;padding:2px 8px;border-radius:12px;font-size:0.75rem">admin</span></td>
+                <td>Todas las tablas y secuencias</td>
+                <td>Sin restricciones</td>
+              </tr>
+              <tr>
+                <td><code>rol_supervisor</code></td>
+                <td><span style="background:#2563eb;color:#fff;padding:2px 8px;border-radius:12px;font-size:0.75rem">supervisor</span></td>
+                <td>categoria, proveedor, producto, empleado (CRUD)<br>cliente (SELECT/INSERT/UPDATE)</td>
+                <td>No puede eliminar clientes ni ver/modificar usuarios</td>
+              </tr>
+              <tr>
+                <td><code>rol_cajero</code></td>
+                <td><span style="background:#059669;color:#fff;padding:2px 8px;border-radius:12px;font-size:0.75rem">cajero</span></td>
+                <td>venta, detalle_venta (SELECT/INSERT)<br>cliente (SELECT/INSERT/UPDATE)</td>
+                <td>Solo lectura en productos/categorías; no puede eliminar</td>
+              </tr>
+              <tr>
+                <td><code>rol_almacenero</code></td>
+                <td><span style="background:#d97706;color:#fff;padding:2px 8px;border-radius:12px;font-size:0.75rem">almacenero</span></td>
+                <td>producto (SELECT/UPDATE)<br>categoria, proveedor (SELECT)</td>
+                <td>No accede a ventas, clientes ni reportes</td>
+              </tr>
+              <tr>
+                <td><code>rol_consulta</code></td>
+                <td><span style="background:#6b7280;color:#fff;padding:2px 8px;border-radius:12px;font-size:0.75rem">consulta</span></td>
+                <td>SELECT en: categoria, proveedor, producto, cliente, venta, detalle_venta, empleado</td>
+                <td>Solo lectura. Sin INSERT, UPDATE ni DELETE</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Nuevo Usuario -->
+<div id="modal-nuevo-usuario" class="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Nuevo Usuario</h3>
+      <button onclick="closeModal('modal-nuevo-usuario')" class="btn-close">×</button>
+    </div>
+    <form id="form-usuario" onsubmit="guardarUsuario(event)">
+      <div class="form-group">
+        <label>Username *</label>
+        <input type="text" id="usr-username" required placeholder="ej. cajero15">
+      </div>
+      <div class="form-group">
+        <label>Contraseña *</label>
+        <input type="password" id="usr-password" required placeholder="mínimo 6 caracteres">
+      </div>
+      <div class="form-group">
+        <label>Rol *</label>
+        <select id="usr-rol" required>
+          <option value="">Seleccionar...</option>
+          <option value="admin">Administrador</option>
+          <option value="supervisor">Supervisor</option>
+          <option value="cajero">Cajero</option>
+          <option value="almacenero">Almacenero</option>
+          <option value="consulta">Consulta</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Empleado *</label>
+        <select id="usr-empleado" required>
+          <option value="">Cargando...</option>
+        </select>
+      </div>
+      <div class="modal-footer">
+        <button type="button" onclick="closeModal('modal-nuevo-usuario')" class="btn btn-outline">Cancelar</button>
+        <button type="submit" class="btn btn-primary">Crear Usuario</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<script src="/js/api.js"></script>
+<script src="/js/usuarios.js"></script>
+</body>
+</html>

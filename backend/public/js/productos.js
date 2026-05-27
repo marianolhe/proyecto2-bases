@@ -4,6 +4,12 @@ let productos = [];
 async function init() {
   if (!(await requireAuth())) return;
   renderUserInfo();
+  applyRolUI();
+  // ocultar botón "Nuevo Producto" para roles sin permiso
+  if (!hasRol('admin', 'supervisor')) {
+    const btn = document.querySelector('.topbar .btn-primary');
+    if (btn) btn.style.display = 'none';
+  }
   await Promise.all([cargarCategorias(), cargarProveedores()]);
   await cargarProductos();
 }

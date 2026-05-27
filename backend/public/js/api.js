@@ -10,10 +10,14 @@ async function apiFetch(path, options = {}) {
     }
   });
 
-  // redirigir al login si no hay sesión, pero no si ya estamos ahí
   if (res.status === 401 && !window.location.pathname.includes('login')) {
     window.location.href = '/login.html';
     return null;
+  }
+
+  if (res.status === 403) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.error || 'Acceso denegado: no tienes permisos para esta acción.');
   }
 
   // devolver Response completo para CSV/PDF
@@ -49,17 +53,80 @@ async function requireAuth() {
 
 function getUser() { return window._user || null; }
 
+function hasRol(...roles) {
+  const user = getUser();
+  return user ? roles.includes(user.rol) : false;
+}
+
+async function requireRol(...roles) {
+  if (!(await requireAuth())) return false;
+  if (!hasRol(...roles)) {
+    document.body.innerHTML = `
+      <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;
+                  height:100vh;font-family:sans-serif;color:#6b7280;">
+        <h2 style="color:#dc2626;">Acceso denegado</h2>
+        <p>Tu rol <strong>${getUser()?.rol}</strong> no tiene permisos para ver esta página.</p>
+        <a href="/dashboard.html" style="margin-top:1rem;color:#2563eb;">Volver al dashboard</a>
+      </div>`;
+    return false;
+  }
+  return true;
+}
+
 async function logout() {
   try { await api.post('/auth/logout'); } catch (_) {}
   window.location.href = '/login.html';
 }
 
+const ROL_LABELS = {
+  admin:       'Administrador',
+  supervisor:  'Supervisor',
+  cajero:      'Cajero',
+  almacenero:  'Almacenero',
+  consulta:    'Consulta'
+};
+
+const ROL_COLORS = {
+  admin:       '#7c3aed',
+  supervisor:  '#2563eb',
+  cajero:      '#059669',
+  almacenero:  '#d97706',
+  consulta:    '#6b7280'
+};
+
 function renderUserInfo() {
   const user = getUser();
   const el   = document.getElementById('sidebar-user');
   if (el && user) {
-    el.innerHTML = `<strong>${user.nombre || user.username}</strong>${user.rol}`;
+    const color = ROL_COLORS[user.rol] || '#6b7280';
+    const label = ROL_LABELS[user.rol] || user.rol;
+    el.innerHTML = `
+      <strong>${user.nombre || user.username}</strong>
+      <span style="background:${color};color:#fff;padding:2px 8px;border-radius:12px;
+                   font-size:0.7rem;font-weight:600;">${label}</span>`;
   }
+}
+
+function applyRolUI() {
+  const user = getUser();
+  if (!user) return;
+
+  // nav: ocultar ítems según rol
+  const navRules = {
+    'nav-reportes': ['admin', 'supervisor'],
+    'nav-empleados': ['admin', 'supervisor'],
+    'nav-usuarios':  ['admin']
+  };
+  for (const [id, roles] of Object.entries(navRules)) {
+    const el = document.getElementById(id);
+    if (el) el.style.display = roles.includes(user.rol) ? '' : 'none';
+  }
+
+  // botones: ocultar según rol
+  document.querySelectorAll('[data-rol-required]').forEach(el => {
+    const required = el.dataset.rolRequired.split(',').map(r => r.trim());
+    if (!required.includes(user.rol)) el.style.display = 'none';
+  });
 }
 
 function openModal(id)  { document.getElementById(id).classList.add('open'); }

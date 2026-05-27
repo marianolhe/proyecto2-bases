@@ -7,11 +7,13 @@
     "start": "node src/index.js"
   },
   "dependencies": {
-    "cors":            "^2.8.5",
-    "dotenv":          "^16.3.1",
-    "express":         "^4.18.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
     "express-session": "^1.17.3",
-    "pdfkit":          "^0.14.0",
-    "pg":              "^8.11.3"
+    "pdfkit": "^0.14.0",
+    "pg": "^8.11.3",
+    "pg-hstore": "^2.3.4",
+    "sequelize": "^6.37.8"
   }
 }
